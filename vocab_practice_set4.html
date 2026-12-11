@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>শব্দভাণ্ডার অনুশীলন — সেট ৪ | Vocabulary Practice</title>
+<style>
+  :root{
+    --paper:#f4f1e8;
+    --paper-line:#d9d2bd;
+    --ink:#2b2b23;
+    --forest:#1f4d3a;
+    --forest-deep:#123527;
+    --clay:#a8532f;
+    --gold:#b8892f;
+    --wrong:#a13a2f;
+    --card-shadow: 0 2px 0 var(--paper-line), 0 10px 24px rgba(31,77,58,0.08);
+    --serif: 'Georgia', 'Noto Serif Bengali', serif;
+    --sans: -apple-system, 'Segoe UI', 'Noto Sans Bengali', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:var(--sans);
+    background:
+      repeating-linear-gradient(var(--paper) 0px, var(--paper) 27px, var(--paper-line) 28px),
+      var(--paper);
+    color:var(--ink);
+    min-height:100vh;
+    padding:24px 14px 60px;
+  }
+  .wrap{max-width:640px;margin:0 auto;}
+
+  .masthead{text-align:center;margin-bottom:22px;position:relative;}
+  .masthead .eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--clay);font-weight:700;}
+  .masthead h1{font-family:var(--serif);font-size:28px;margin:6px 0 2px;color:var(--forest-deep);}
+  .masthead .sub{font-size:13.5px;color:#5b5b4d;}
+  .rule{height:2px;background:var(--forest-deep);margin:14px auto 0;width:80px;border-radius:2px;}
+
+  .panel{background:#fffdf7;border:1px solid var(--paper-line);border-radius:10px;box-shadow:var(--card-shadow);padding:20px;margin-bottom:16px;}
+
+  .modes{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;}
+  .mode-btn{flex:1;min-width:130px;border:1.5px solid var(--forest);background:transparent;color:var(--forest-deep);padding:14px 10px;border-radius:8px;font-family:var(--sans);font-weight:600;font-size:14px;cursor:pointer;transition:.15s;text-align:center;}
+  .mode-btn small{display:block;font-weight:400;font-size:11.5px;opacity:.75;margin-top:3px;}
+  .mode-btn:hover{background:var(--forest);color:#fff;}
+  .mode-btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px;}
+
+  .start-btn{width:100%;margin-top:18px;background:var(--forest-deep);color:#fff;border:none;padding:15px;border-radius:8px;font-size:15.5px;font-weight:700;cursor:pointer;font-family:var(--sans);}
+  .start-btn:hover{background:#0d2a1e;}
+  .start-btn:disabled{opacity:.4;cursor:not-allowed;}
+
+  .wordlist{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;}
+  .wordlist span{font-size:12px;border:1px solid var(--paper-line);padding:4px 9px;border-radius:999px;color:#5b5b4d;font-family:var(--serif);font-style:italic;}
+
+  .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:13px;color:#5b5b4d;}
+  .progress-track{height:6px;background:var(--paper-line);border-radius:6px;overflow:hidden;margin-bottom:16px;}
+  .progress-fill{height:100%;background:var(--forest);width:0%;transition:width .3s;}
+  .score-badge{font-weight:700;color:var(--forest-deep);}
+  .tag{display:inline-block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--clay);border:1px solid var(--clay);padding:2px 8px;border-radius:999px;margin-bottom:10px;}
+  .q-text{font-family:var(--serif);font-size:19px;line-height:1.5;color:var(--ink);margin:0 0 16px;}
+  .q-text .blank{display:inline-block;min-width:90px;border-bottom:2px solid var(--forest);text-align:center;font-weight:700;color:var(--forest-deep);}
+  .options{display:flex;flex-direction:column;gap:10px;}
+  .opt-btn{text-align:left;padding:13px 14px;border:1.5px solid var(--paper-line);background:#fffdf7;border-radius:8px;font-size:15px;font-family:var(--sans);cursor:pointer;transition:.12s;color:var(--ink);}
+  .opt-btn:hover:not(:disabled){border-color:var(--forest);background:#f0efe4;}
+  .opt-btn:focus-visible{outline:3px solid var(--gold);outline-offset:1px;}
+  .opt-btn.correct{border-color:var(--forest);background:#e4f0e8;color:var(--forest-deep);font-weight:700;}
+  .opt-btn.wrong{border-color:var(--wrong);background:#f6e4e0;color:var(--wrong);font-weight:700;}
+  .opt-btn:disabled{cursor:default;opacity:.85;}
+
+  .feedback{margin-top:14px;padding:13px 14px;border-radius:8px;font-size:14px;line-height:1.55;display:none;}
+  .feedback.show{display:block;}
+  .feedback.ok{background:#e4f0e8;border:1px solid var(--forest);color:var(--forest-deep);}
+  .feedback.no{background:#f6e4e0;border:1px solid var(--wrong);color:#7a2c22;}
+  .feedback b{font-family:var(--serif);}
+
+  .next-btn{margin-top:14px;width:100%;background:var(--forest-deep);color:#fff;border:none;padding:13px;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;display:none;font-family:var(--sans);}
+  .next-btn.show{display:block;}
+  .next-btn:hover{background:#0d2a1e;}
+
+  .results{text-align:center;}
+  .results .big-score{font-family:var(--serif);font-size:52px;color:var(--forest-deep);margin:6px 0 0;}
+  .results .big-score span{font-size:24px;color:#5b5b4d;}
+  .results .verdict{font-size:15px;color:var(--clay);font-weight:700;margin-bottom:16px;}
+  .review{text-align:left;margin-top:18px;border-top:1px dashed var(--paper-line);padding-top:14px;}
+  .review-item{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #f0efe4;font-size:13.5px;}
+  .review-item .mark{font-weight:800;width:18px;flex-shrink:0;}
+  .review-item .mark.ok-mark{color:var(--forest);}
+  .review-item .mark.no-mark{color:var(--wrong);}
+  .review-item .rword{font-family:var(--serif);font-weight:700;}
+  .restart-btn{margin-top:20px;width:100%;background:transparent;border:1.5px solid var(--forest);color:var(--forest-deep);padding:13px;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;font-family:var(--sans);}
+  .restart-btn:hover{background:var(--forest);color:#fff;}
+
+  .hidden{display:none !important;}
+  @media (prefers-reduced-motion: reduce){*{transition:none !important;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="masthead">
+    <div class="eyebrow">Word Bank &middot; সেট ৪ &middot; ১০টি শব্দ</div>
+    <h1>শব্দভাণ্ডার অনুশীলন</h1>
+    <div class="sub">MCQ ও Fill in the Blanks দিয়ে নিজেকে যাচাই করো</div>
+    <div class="rule"></div>
+  </div>
+
+  <div class="panel" id="setupScreen">
+    <strong>মোড বেছে নাও:</strong>
+    <div class="modes" id="modeButtons">
+      <button class="mode-btn" data-mode="mcq">MCQ<small>অর্থ থেকে শব্দ চেনা</small></button>
+      <button class="mode-btn" data-mode="fill">Fill in the Blank<small>বাক্যে সঠিক শব্দ বসানো</small></button>
+      <button class="mode-btn" data-mode="mixed">Mixed<small>দুটোই মিশিয়ে, ২০ প্রশ্ন</small></button>
+    </div>
+    <div class="wordlist" id="wordListPreview"></div>
+    <button class="start-btn" id="startBtn" disabled>একটি মোড বেছে নিয়ে শুরু করো</button>
+  </div>
+
+  <div id="quizScreen" class="hidden">
+    <div class="topbar">
+      <span id="qCounter">প্রশ্ন ১ / ১০</span>
+      <span class="score-badge" id="scoreLive">স্কোর: 0</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+    <div class="panel">
+      <span class="tag" id="qTag">MCQ</span>
+      <p class="q-text" id="qText"></p>
+      <div class="options" id="optionsBox"></div>
+      <div class="feedback" id="feedbackBox"></div>
+      <button class="next-btn" id="nextBtn">পরের প্রশ্ন →</button>
+    </div>
+  </div>
+
+  <div id="resultScreen" class="hidden">
+    <div class="panel results">
+      <div class="eyebrow">ফলাফল</div>
+      <div class="big-score"><span id="finalScore">0</span><span> / <span id="finalTotal">10</span></span>
+      <div class="verdict" id="verdictText"></div>
+      <div class="review" id="reviewList"></div>
+      <button class="restart-btn" id="restartBtn">আবার অনুশীলন করো</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const WORDS = [
+  {
+    word:"attenuate",
+    pos:"verb",
+    meaning_bn:"ক্ষীণ করা, প্রভাব বা শক্তি কমানো",
+    meaning_en:"to reduce in force, effect, or value; to weaken",
+    sentence:"Thick concrete walls ___ the sound of traffic from the busy road outside.",
+    correctMcq:"to reduce in force or effect; weaken",
+    distractorsMcq:["to increase greatly in strength","to record something officially","to celebrate an achievement"]
+  },
+  {
+    word:"audacious",
+    pos:"adjective",
+    meaning_bn:"দুঃসাহসী, ঝুঁকি নিতে ভয় পায় না এমন",
+    meaning_en:"showing a willingness to take bold risks",
+    sentence:"Her ___ plan to climb the cliff without ropes shocked even experienced climbers.",
+    correctMcq:"showing bold willingness to take risks",
+    distractorsMcq:["extremely cautious and fearful","quiet and reserved","dull and uninteresting"]
+  },
+  {
+    word:"austere",
+    pos:"adjective",
+    meaning_bn:"কঠোর, বিলাসবিহীন, সাদামাটা",
+    meaning_en:"severe or strict in manner; without luxury or comfort",
+    sentence:"The monastery's ___ rooms had nothing but a bed and a small wooden desk.",
+    correctMcq:"severe and plain; without luxury",
+    distractorsMcq:["luxurious and richly decorated","cheerful and colorful","noisy and crowded"]
+  },
+  {
+    word:"autonomous",
+    pos:"adjective",
+    meaning_bn:"স্বায়ত্তশাসিত, স্বাধীনভাবে পরিচালিত",
+    meaning_en:"having the freedom to govern itself or act independently",
+    sentence:"The research team was given ___ control over the project, with no need for daily approval.",
+    correctMcq:"self-governing; acting independently",
+    distractorsMcq:["completely dependent on others","strictly monitored at every step","officially banned from operating"]
+  },
+  {
+    word:"aver",
+    pos:"verb",
+    meaning_bn:"দৃঢ়ভাবে বলা, জোর দিয়ে বলা",
+    meaning_en:"to state positively or assert as true",
+    sentence:"The witness continued to ___ that she had seen nothing unusual that night.",
+    correctMcq:"to state positively; assert as true",
+    distractorsMcq:["to deny something completely","to forget an important detail","to whisper something secretly"]
+  },
+  {
+    word:"banal",
+    pos:"adjective",
+    meaning_bn:"মামুলি, একঘেয়ে, মৌলিকত্বহীন",
+    meaning_en:"lacking originality; boring and clichéd",
+    sentence:"The critic dismissed the film's dialogue as ___, full of lines heard a hundred times before.",
+    correctMcq:"lacking originality; boring and clichéd",
+    distractorsMcq:["highly original and fresh","deeply emotional and moving","technically complex"]
+  },
+  {
+    word:"belie",
+    pos:"verb",
+    meaning_bn:"মিথ্যা প্রমাণ করা, প্রকৃত অবস্থা লুকিয়ে ভুল ধারণা দেওয়া",
+    meaning_en:"to give a false impression of; to contradict",
+    sentence:"His calm expression ___ the panic he actually felt inside.",
+    correctMcq:"to give a false impression of; contradict",
+    distractorsMcq:["to confirm something clearly","to describe in great detail","to praise enthusiastically"]
+  },
+  {
+    word:"beneficent",
+    pos:"adjective",
+    meaning_bn:"পরোপকারী, কল্যাণকর",
+    meaning_en:"doing good; generous and charitable",
+    sentence:"The ___ landlord quietly reduced rent for tenants who had lost their jobs.",
+    correctMcq:"doing good; generous and charitable",
+    distractorsMcq:["harsh and unforgiving","secretive and untrustworthy","extremely wealthy but stingy"]
+  },
+  {
+    word:"bolster",
+    pos:"verb",
+    meaning_bn:"শক্তিশালী করা, সমর্থন জোগানো",
+    meaning_en:"to support or strengthen something",
+    sentence:"The new evidence helped to ___ the lawyer's argument in front of the jury.",
+    correctMcq:"to support or strengthen",
+    distractorsMcq:["to weaken or undermine","to ignore completely","to delay indefinitely"]
+  },
+  {
+    word:"bombastic",
+    pos:"adjective",
+    meaning_bn:"উচ্চকিত কিন্তু অন্তঃসারশূন্য বাগাড়ম্বরপূর্ণ",
+    meaning_en:"high-sounding but with little real meaning; pompous in language",
+    sentence:"The politician's ___ speech was full of grand words but offered no real plan.",
+    correctMcq:"high-sounding but with little real meaning; pompous",
+    distractorsMcq:["short and to the point","humble and modest","calm and soothing"]
+  }
+];
+
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+document.getElementById('wordListPreview').innerHTML =
+  WORDS.map(w=>`<span>${w.word}</span>`).join('');
+
+let selectedMode = null;
+let quiz = [];
+let current = 0;
+let score = 0;
+let answered = false;
+let reviewData = [];
+
+const modeButtons = document.querySelectorAll('.mode-btn');
+const startBtn = document.getElementById('startBtn');
+
+modeButtons.forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    modeButtons.forEach(b=>b.style.background='transparent');
+    modeButtons.forEach(b=>b.style.color='var(--forest-deep)');
+    btn.style.background='var(--forest)';
+    btn.style.color='#fff';
+    selectedMode = btn.dataset.mode;
+    startBtn.disabled = false;
+    startBtn.textContent = 'শুরু করো';
+  });
+});
+
+startBtn.addEventListener('click', buildQuiz);
+document.getElementById('nextBtn').addEventListener('click', nextQuestion);
+document.getElementById('restartBtn').addEventListener('click', ()=>{
+  document.getElementById('resultScreen').classList.add('hidden');
+  document.getElementById('setupScreen').classList.remove('hidden');
+});
+
+function buildQuiz(){
+  let items = [];
+  if(selectedMode === 'mcq'){
+    items = WORDS.map(w=>({...w, type:'mcq'}));
+  } else if(selectedMode === 'fill'){
+    items = WORDS.map(w=>({...w, type:'fill'}));
+  } else {
+    items = [
+      ...WORDS.map(w=>({...w, type:'mcq'})),
+      ...WORDS.map(w=>({...w, type:'fill'}))
+    ];
+  }
+  quiz = shuffle(items);
+  current = 0;
+  score = 0;
+  answered = false;
+  reviewData = [];
+
+  document.getElementById('setupScreen').classList.add('hidden');
+  document.getElementById('resultScreen').classList.add('hidden');
+  document.getElementById('quizScreen').classList.remove('hidden');
+  document.getElementById('finalTotal').textContent = quiz.length;
+  renderQuestion();
+}
+
+function renderQuestion(){
+  answered = false;
+  const q = quiz[current];
+  document.getElementById('qCounter').textContent = `প্রশ্ন ${current+1} / ${quiz.length}`;
+  document.getElementById('scoreLive').textContent = `স্কোর: ${score}`;
+  document.getElementById('progressFill').style.width = `${(current/quiz.length)*100}%`;
+
+  const feedbackBox = document.getElementById('feedbackBox');
+  feedbackBox.className = 'feedback';
+  feedbackBox.textContent = '';
+  document.getElementById('nextBtn').classList.remove('show');
+
+  const tag = document.getElementById('qTag');
+  const qText = document.getElementById('qText');
+  const optionsBox = document.getElementById('optionsBox');
+  optionsBox.innerHTML = '';
+
+  if(q.type === 'mcq'){
+    tag.textContent = 'MCQ · অর্থ বেছে নাও';
+    qText.innerHTML = `<strong>${q.word}</strong> (${q.pos}) শব্দের সঠিক অর্থ কোনটি?`;
+    const options = shuffle([q.correctMcq, ...q.distractorsMcq]);
+    options.forEach(optText=>{
+      const b = document.createElement('button');
+      b.className = 'opt-btn';
+      b.textContent = optText;
+      b.addEventListener('click', ()=>handleAnswer(b, optText === q.correctMcq, q));
+      optionsBox.appendChild(b);
+    });
+  } else {
+    tag.textContent = 'Fill in the Blank';
+    const sentenceHtml = q.sentence.replace('___', '<span class="blank">______</span>');
+    qText.innerHTML = sentenceHtml;
+
+    const pool = WORDS.filter(w=>w.word !== q.word).map(w=>w.word);
+    const distractors = shuffle(pool).slice(0,3);
+    const options = shuffle([q.word, ...distractors]);
+    options.forEach(optWord=>{
+      const b = document.createElement('button');
+      b.className = 'opt-btn';
+      b.textContent = optWord;
+      b.addEventListener('click', ()=>handleAnswer(b, optWord === q.word, q));
+      optionsBox.appendChild(b);
+    });
+  }
+}
+
+function handleAnswer(btnEl, isCorrect, q){
+  if(answered) return;
+  answered = true;
+
+  const allBtns = document.querySelectorAll('.opt-btn');
+  allBtns.forEach(b=>{
+    b.disabled = true;
+    const isThisCorrect = (q.type === 'mcq') ? (b.textContent === q.correctMcq) : (b.textContent === q.word);
+    if(isThisCorrect) b.classList.add('correct');
+  });
+  if(!isCorrect) btnEl.classList.add('wrong');
+
+  if(isCorrect) score++;
+  reviewData.push({word:q.word, correct:isCorrect});
+
+  const feedbackBox = document.getElementById('feedbackBox');
+  feedbackBox.classList.add('show');
+  if(isCorrect){
+    feedbackBox.classList.add('ok');
+    feedbackBox.innerHTML = `<b>ঠিক আছে!</b> ${q.word} মানে — ${q.meaning_bn}`;
+  } else {
+    feedbackBox.classList.add('no');
+    feedbackBox.innerHTML = `<b>ভুল হয়েছে।</b> সঠিক শব্দ/উত্তর ছিল <b>${q.type==='mcq' ? q.correctMcq : q.word}</b>। মানে — ${q.meaning_bn}`;
+  }
+
+  document.getElementById('scoreLive').textContent = `স্কোর: ${score}`;
+  document.getElementById('nextBtn').classList.add('show');
+  document.getElementById('nextBtn').textContent = (current === quiz.length-1) ? 'ফলাফল দেখো →' : 'পরের প্রশ্ন →';
+}
+
+function nextQuestion(){
+  current++;
+  if(current >= quiz.length){
+    showResults();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showResults(){
+  document.getElementById('progressFill').style.width = '100%';
+  document.getElementById('quizScreen').classList.add('hidden');
+  document.getElementById('resultScreen').classList.remove('hidden');
+  document.getElementById('finalScore').textContent = score;
+  document.getElementById('finalTotal').textContent = quiz.length;
+
+  const pct = score/quiz.length;
+  let verdict = '';
+  if(pct === 1) verdict = 'পারফেক্ট! সবগুলো শব্দ পাকা হয়ে গেছে।';
+  else if(pct >= 0.8) verdict = 'দারুণ করেছো! আর একটু ঝালিয়ে নিলেই পুরোপুরি রেডি।';
+  else if(pct >= 0.5) verdict = 'ভালো শুরু, ভুল হওয়া শব্দগুলো আবার দেখে নাও।';
+  else verdict = 'চিন্তা নেই, আরেকবার শব্দগুলোর অর্থ দেখে আবার চেষ্টা করো।';
+  document.getElementById('verdictText').textContent = verdict;
+
+  const perWord = {};
+  reviewData.forEach(r=>{
+    if(!perWord[r.word]) perWord[r.word] = {correct:0, total:0};
+    perWord[r.word].total++;
+    if(r.correct) perWord[r.word].correct++;
+  });
+
+  const list = document.getElementById('reviewList');
+  list.innerHTML = '<strong>শব্দভিত্তিক রিভিউ:</strong>';
+  Object.keys(perWord).forEach(w=>{
+    const d = perWord[w];
+    const allCorrect = d.correct === d.total;
+    const item = document.createElement('div');
+    item.className = 'review-item';
+    item.innerHTML = `<span class="mark ${allCorrect?'ok-mark':'no-mark'}">${allCorrect?'✓':'✗'}</span>
+      <span><span class="rword">${w}</span> — ${d.correct}/${d.total} সঠিক</span>`;
+    list.appendChild(item);
+  });
+}
+</script>
+</body>
+</html>
